@@ -1,0 +1,70 @@
+let express = require('express') // dando require na biblioteca do express
+let site = express() // guardando a biblioteca do express em uma variavel 
+site.use(express.json())
+site.use(express.static(__dirname))
+const {Sequelize, DataTypes} = require('sequelize') // dando require em sequelize e puxando datatypes pra fazer models
+// pra facilitar a comunicação com MYSQL
+
+const db = new Sequelize('ControleFinanceiro','node_app','Teste12345',{
+host:'localhost',
+dialect:"mysql"
+})
+
+db.authenticate().then(function(){ // Serve para verificar se a conexão com o sequelize e MYSQL está estabelecida
+console.log("Conectado com sucesso")
+}).catch(function(erro){
+console.log("Erro ao se conectar" + erro)           
+})
+
+const postagem = db.define('postagens',{ // Tabela do models
+descricao: {type: DataTypes.STRING,
+},
+tipodetransac: {type: DataTypes.STRING,
+},
+Valor: {type: DataTypes.DECIMAL(10,2),
+}
+})
+postagem.sync() // CRIA a tabela postagem no MYSQL
+
+site.get("/api/status", function(req,res){ // Endpoint de verificação 
+console.log(req.url)
+res.json({
+"mensagem":"A minha API está funcionando"
+})
+})
+
+site.post("/api/transacoes", function(req,res){ //Rota de cadastro das transacoes POST *O Fetch ja está no front end
+console.log(req.body)
+postagem.create({ // insere novos registros na tabela criada pelo MODELS
+descricao:req.body.DESC,
+tipodetransac:req.body.TIPO,
+Valor:req.body.Valor
+}).then(function(registroCriado){
+res.status(201).json({
+mensagem:"Registro criado" + registroCriado,
+dados:"Dados recebidos"
+})
+}).catch(function(erro){
+console.log("A inserção da nova transação falhou")
+res.status(500).json({
+erro:"Falha a exibir a transacao" + erro
+})
+})
+})
+site.get("/", function(req,res){ // API de importação do HTML
+res.sendFile(__dirname + "/index.html")
+console.log(req.url)
+})
+site.get("/api/filtropositiva",function(req,res){
+console.log(req.url)
+if(postagem.tipodetransac === 'entrada'){
+res.json({
+descricao:postagem.descricao,
+tipodetransac:postagem.tipodetransac,
+Valor:postagem.Valor
+})
+}
+})
+site.listen(3000, function(){ //Criando o servidor
+console.log("Servidor aberto e sendo executado na porta 3000")
+})    
