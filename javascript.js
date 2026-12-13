@@ -250,7 +250,17 @@ element.card.classList.add('escondido')
 }else{
 element.card.classList.remove('escondido')
 }
-console.log(element)
+fetch("/api/negativas",{
+method:"GET",
+headers:{"Content-type":"application/json"},
+body:{
+
+}
+}).then(function(){
+console.log("O fetch das negativas deu certo")
+}).catch(function(erro){
+console.log("o fetch nas negativas deu errado"+ erro)
+})
 })
 }
 
@@ -261,6 +271,16 @@ elements.forEach(element =>{
 if(element.tiptransaction === "entrada"|| element.tiptransaction === "saida"){
 element.card.classList.remove('escondido')
 }
+})
+fetch("/api/total",{
+method:"GET",
+headers:{"Content-type":"/application/json"},
+body:{
+}
+}).then(function(){
+console.log("O FETCH DAS TOTAIS FUNCIONOU COM SUCESSO")
+}).catch(function(erro){
+console.log("A fetch dos requisições totais deu erro"+ erro)
 })
 }
 

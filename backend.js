@@ -55,15 +55,49 @@ site.get("/", function(req,res){ // API de importação do HTML
 res.sendFile(__dirname + "/index.html")
 console.log(req.url)
 })
-site.get("/api/filtropositiva",function(req,res){
+site.get("/api/filtropositiva",function(req,res){ // GET DAS TRANSAÇÕES POSITIVAS
 console.log(req.url)
-if(postagem.tipodetransac === 'entrada'){
-res.json({
-descricao:postagem.descricao,
-tipodetransac:postagem.tipodetransac,
-Valor:postagem.Valor
-})
+postagem.findAll({
+where:{
+tipodetransac:'entrada'
 }
+}).then(function(resultado){
+res.json({
+result:resultado
+})
+console.log(resultado)
+console.log("A consulta de filtro de positivas funcionou")
+}).catch(function(erro){
+console.log("A consulta ao filtro positivas no banco de dados falhou"+ erro)
+})
+})
+site.get("/api/negativas",function(req,res){ // GET das transações negativas
+console.log(req.url)
+postagem.findAll({ // FILTRA TODAS AS POSTAGENS DAS DESPESAS
+where:{
+tipodetransac:'saida'
+}
+}).then(function(resultado){
+console.log("Filtragem das negativas feita com sucesso")
+console.log(resultado)
+res.json({
+result:resultado
+})
+}).catch(function(erro){
+console.log("A filtragem das negativas deu errado"+ erro)
+})
+})
+site.get("/api/totais",function(req,res){ // GET das transações totais 
+console.log(req.url)
+postagem.findAll().then(function(resultado){ // FILTRA TODAS AS POSTAGENS DAS DESPESAS/ENTRADAS
+console.log("FIltragem de todas feita com sucesso")
+console.log(resultado)
+res.json({
+result:resultado
+})
+}).catch(function(erro){
+console.log("Erro na filtragem de Todas as transações"+ erro)
+})
 })
 site.listen(3000, function(){ //Criando o servidor
 console.log("Servidor aberto e sendo executado na porta 3000")
