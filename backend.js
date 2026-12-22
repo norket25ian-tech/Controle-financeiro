@@ -2,7 +2,7 @@ let express = require('express') // dando require na biblioteca do express
 let site = express() // guardando a biblioteca do express em uma variavel 
 site.use(express.json())
 site.use(express.static(__dirname))
-const {Sequelize, DataTypes} = require('sequelize') // dando require em sequelize e puxando datatypes pra fazer models
+const {Sequelize, DataTypes, where} = require('sequelize') // dando require em sequelize e puxando datatypes pra fazer models
 // pra facilitar a comunicação com MYSQL
 
 const db = new Sequelize('ControleFinanceiro','node_app','Teste12345',{
@@ -87,16 +87,44 @@ result:resultado
 console.log("A filtragem das negativas deu errado"+ erro)
 })
 })
-site.get("/api/totais",function(req,res){ // GET das transações totais 
+site.get("/api/total",function(req,res){ // GET das transações totais 
 console.log(req.url)
 postagem.findAll().then(function(resultado){ // FILTRA TODAS AS POSTAGENS DAS DESPESAS/ENTRADAS
-console.log("FIltragem de todas feita com sucesso")
+console.log("Filtragem de todas feita com sucesso")
 console.log(resultado)
 res.json({
 result:resultado
 })
 }).catch(function(erro){
 console.log("Erro na filtragem de Todas as transações"+ erro)
+})
+})
+site.delete(`/api/exclusao/:id`,function(req,res){ // CRIANDO A EXCLUSAO DA TRANSACAO
+console.log(req.params.id) // recebe o id que o front end enviou ao back end
+postagem.destroy({ // postagem destroy remove o registro do banco 
+where:{ // where localiza qual registro ele vai excluir pelo
+id:req.params.id
+}
+}).then(function(){
+res.json({
+id:req.params.id,
+excluida:true
+})
+}).catch(function(erro){
+console.log(`erro na exclusão da transacao`+ erro)
+})
+
+site.put(`/api/atualizar/:id`,function(req,res){
+console.log(req.params.id)
+postagem.update({
+where:req.params.id
+}).then(function(){
+req.body({
+descricao:req.body.ID,
+tipodetransac:req.body.TIPO,
+Valor:req.body.Valor
+})
+})
 })
 })
 site.listen(3000, function(){ //Criando o servidor

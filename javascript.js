@@ -172,7 +172,7 @@ console.log(totalentradas)
 console.log(totalsaidas)
 function deletar(){
 let idexcluida = iddatransacao // Pega o id que foi excluido e adiciona na variavel
-console.log(idexcluida)
+console.log(idexcluida) 
 let transacaoexcluida = elements.find(item => item.id === idexcluida) // peguei o Objeto do item excluido
 console.log(transacaoexcluida) // console.log da transção que foi excluida o objeto
 let numeroconvertapag = Number(transacaoexcluida.quantidade) // peguei o numero do objeto da excluida e converti em numero
@@ -189,6 +189,14 @@ elementos.entradas.textContent= `R$:${totalentradas}`
 card.remove()
 let mantidas =  elements.filter(mantaim => mantaim.id !== idexcluida)
 elements = mantidas
+// Criação do fetch para a exclusao do registro
+fetch(`/api/exclusao/${idexcluida}`,{
+method:"DELETE",
+}).then(function(resposta){
+return resposta.json()
+}).catch(function(erro){
+console.log("A exclusão da transação deu errado"+ erro)
+})
 }
 console.log(elements)
 let editar = document.createElement('button')//Criei o elemento do botão de editar
@@ -200,6 +208,7 @@ let transacaoantedit // Criei uma variavel que vai guardar o objeto que foi clic
 function edit(){
 editando = true // coloca a propriedade editar true
 let iddoeditar = iddatransacao // acha o identificador do card que foi clicado
+console.log(iddoeditar)
 let achar = elements.find(item => item.id === iddoeditar) // pega somente o elemento que ta com o id igual do id que foi clicado
 guardarachado = achar// guardar achado vai guardar o elemento achado e achar vai ser meu elemento editado
 // bloco para modificar as informações antigas pelas novas 
@@ -210,8 +219,27 @@ elementos.Descricao.value = achar.Description
 elementos.Numeroadd.value= achar.quantidade 
 elementos.tipotransaction.value = achar.tiptransaction 
 //agora elementos ja está com os novos resultados
+
+//Criação da rota fetch PUT PARA EDIÇÃO DAS TRANSAÇÕES NO BANCO DE DADOS 
+fetch(`/api/atualizar/${iddoeditar}`,{
+method:"PUT",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+"DESC":elementos.Descricao.value,
+"Valor":elementos.Numeroadd.value,
+"TIPO":elementos.tipotransaction.value
+})
+}).then(function(resposta){
+return resposta.json()
+}).catch(function(erro){
+console.log("O fetch da atualização de registro deu errado"+ erro)
+})
 }
 }
+
+
 // Criação dos Botões de filtro 
 let filtrotodas= elementos.filtroall //Peguei o botão do filtro todas
 let filtrosaidas = elementos.filtroclose// Peguei o Botão do filtro das saidas
@@ -228,16 +256,16 @@ element.card.classList.add('escondido')
 }else{
 element.card.classList.remove('escondido')
 }
+})
+// Criação do fetch das positivas 
 fetch("/api/filtropositiva",{
-method:"GET",
-headers:{"Content-Type":"application/json"},
-body:{ // O body em uma requisição GET fica vazio porque é o banco de dados mandando Pro fetch
-}
-}).then(function(){
-console.log("Os dados foram pegos com sucesso")
+method:"GET"
+}).then(function(resposta){
+return resposta.json() // o Back end vai retornar os dados em JSON
+}).then(function(dados){
+console.log(dados.Descricao) // aqui é o JSON que vai ser retornado que vai ser amostrado
 }).catch(function(erro){
 console.log(`Erro no fetch Com metodo GET ${erro.message}`)
-})
 })
 }
 
@@ -250,14 +278,13 @@ element.card.classList.add('escondido')
 }else{
 element.card.classList.remove('escondido')
 }
+//Criação do fetch das negativas
 fetch("/api/negativas",{
-method:"GET",
-headers:{"Content-type":"application/json"},
-body:{
-
-}
-}).then(function(){
-console.log("O fetch das negativas deu certo")
+method:"GET"
+},).then(function(resposta){
+return resposta.json()
+}).then(function(dados){
+console.log(dados)
 }).catch(function(erro){
 console.log("o fetch nas negativas deu errado"+ erro)
 })
@@ -272,13 +299,13 @@ if(element.tiptransaction === "entrada"|| element.tiptransaction === "saida"){
 element.card.classList.remove('escondido')
 }
 })
+// Criação do fetch do filtro de todas as transacoes
 fetch("/api/total",{
-method:"GET",
-headers:{"Content-type":"/application/json"},
-body:{
-}
-}).then(function(){
-console.log("O FETCH DAS TOTAIS FUNCIONOU COM SUCESSO")
+method:"GET"
+}).then(function(resposta){
+return resposta.json()
+}).then(function(dados){
+console.log(dados)
 }).catch(function(erro){
 console.log("A fetch dos requisições totais deu erro"+ erro)
 })
