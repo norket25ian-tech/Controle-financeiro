@@ -113,19 +113,21 @@ excluida:true
 }).catch(function(erro){
 console.log(`erro na exclusão da transacao`+ erro)
 })
-
-site.put(`/api/atualizar/:id`,function(req,res){
+})
+// Criando a rota de edição de despesas no back end
+site.put(`/api/atualizar/:id`,function(req,res){ // Criação da rota pra atualizar as transações
 console.log(req.params.id)
-postagem.update({
-where:req.params.id
-}).then(function(){
-req.body({
-descricao:req.body.ID,
-tipodetransac:req.body.TIPO,
-Valor:req.body.Valor
-})
-})
-})
+postagem.update(
+{
+descricao:req.body.DESC,
+Valor:req.body.Valor,
+tipodetransac:req.body.TIPO
+}, 
+{
+where:{
+id:req.params.id
+}}
+)
 })
 site.listen(3000, function(){ //Criando o servidor
 console.log("Servidor aberto e sendo executado na porta 3000")

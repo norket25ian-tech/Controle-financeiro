@@ -25,6 +25,7 @@ let numeroanterior = 0 // saldo atual da transação
 let numeroproximo = 0 // numero da proxima transação
 let totalentradas = 0 // valor do painel das entradas 
 let totalsaidas = 0 // valor do painel das saidas
+let iddoeditar
 function adicionar(){
 let text2 =  document.createElement('div')//criei uma div que vai entrar o numero do valor
 let descricaoachada = document.createElement('div')//criei uma div que vai entrar a nova descrição
@@ -53,6 +54,19 @@ return
 // CORRIGIDO: removi o "let descricaoEditada" e "let valorEditado" daqui (agora são globais)
 
 if(editando === true){ // aqui ta caso se o botão de edit for clicado entra no modo edit
+fetch(`/api/atualizar/${iddoeditar}`,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+"DESC":elementos.Descricao.value,
+"Valor":elementos.Numeroadd.value,
+"TIPO":elementos.tipotransaction.value
+})
+}).then(function(resposta){
+return resposta.json()
+}).catch(function(erro){
+console.log("O fetch das editadas deu errado"+ erro)
+})
 let guardarachadoquant = Number(guardarachado.quantidade)// aqui guarda a quantidade do objeto antigo
 let guardarachadotip = guardarachado.tiptransaction // aqui guarda o tipo de transacao do objeto antigo
 if(guardarachadotip === "entrada"){
@@ -207,7 +221,7 @@ editar.addEventListener("click",edit)// quando clicar vai executar a função ed
 let transacaoantedit // Criei uma variavel que vai guardar o objeto que foi clicado pra editar o objeto com as info antigas
 function edit(){
 editando = true // coloca a propriedade editar true
-let iddoeditar = iddatransacao // acha o identificador do card que foi clicado
+iddoeditar = iddatransacao // acha o identificador do card que foi clicado
 console.log(iddoeditar)
 let achar = elements.find(item => item.id === iddoeditar) // pega somente o elemento que ta com o id igual do id que foi clicado
 guardarachado = achar// guardar achado vai guardar o elemento achado e achar vai ser meu elemento editado
@@ -220,22 +234,6 @@ elementos.Numeroadd.value= achar.quantidade
 elementos.tipotransaction.value = achar.tiptransaction 
 //agora elementos ja está com os novos resultados
 
-//Criação da rota fetch PUT PARA EDIÇÃO DAS TRANSAÇÕES NO BANCO DE DADOS 
-fetch(`/api/atualizar/${iddoeditar}`,{
-method:"PUT",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
-"DESC":elementos.Descricao.value,
-"Valor":elementos.Numeroadd.value,
-"TIPO":elementos.tipotransaction.value
-})
-}).then(function(resposta){
-return resposta.json()
-}).catch(function(erro){
-console.log("O fetch da atualização de registro deu errado"+ erro)
-})
 }
 }
 
