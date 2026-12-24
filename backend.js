@@ -25,7 +25,14 @@ Valor: {type: DataTypes.DECIMAL(10,2),
 }
 })
 postagem.sync() // CRIA a tabela postagem no MYSQL
-
+site.get("/api/transacoesreq",function(req,res){
+console.log(req.url)
+postagem.findAll().then(function(resultado){
+res.json(resultado)
+}).catch(function(erro){
+console.log("A rota de entrega das transações recuperadas falhou"+ erro)
+})
+})
 site.get("/api/status", function(req,res){ // Endpoint de verificação 
 console.log(req.url)
 res.json({
@@ -126,8 +133,19 @@ tipodetransac:req.body.TIPO
 {
 where:{
 id:req.params.id
-}}
-)
+}
+}
+).then(function(resposta){
+res.json({
+mensagem:"Transacao atualizada",
+resultado:resultado
+})
+}).catch(function(erro){
+console.log("Erro ao atualizar"+ erro)
+res.status(500).json({
+erro:"Houve falha ao atualizar a transação"
+})
+})
 })
 site.listen(3000, function(){ //Criando o servidor
 console.log("Servidor aberto e sendo executado na porta 3000")

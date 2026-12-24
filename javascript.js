@@ -1,3 +1,75 @@
+function criartransacao(transacao){
+let card = document.createElement('div')
+let descricao = document.createElement('div')
+let valor = document.createElement('div')
+let lixeira = document.createElement('button')
+lixeira.textContent = "🗑️"
+lixeira.classList.add('btn-excluir')
+lixeira.addEventListener('click', function() {
+fetch(`/api/exclusao/${transacao.id}`, {
+method: "DELETE"
+})
+.then(function(resposta) {
+return resposta.json()
+})
+.then(function(resultado) {
+card.remove()
+console.log(resultado)
+})
+.catch(function(erro) {
+console.log("Erro ao excluir: " + erro)
+})
+})
+let lapisedit = document.createElement('button')
+lapisedit.textContent = "✏️"
+lapisedit.classList.add('btn-editar')
+card.classList.add('transacao')
+lapisedit.addEventListener('click', function() {
+editando = true
+iddoeditar = transacao.id
+descricaoEditada = descricaoachada1
+valorEditado = text2
+elementos.Descricao.value = transacao.descricao
+elementos.Numeroadd.value = transacao.Valor
+elementos.tipotransaction.value = transacao.tipodetransac
+})
+descricao.textContent = transacao.descricao
+if (transacao.tipodetransac === "entrada") {
+valor.classList.add('entrada')
+valor.textContent = `+R$: ${transacao.Valor}`
+} else {
+valor.classList.add('saida')
+valor.textContent = `-R$: ${transacao.Valor}`
+}
+card.append(descricao, valor, lixeira, lapisedit)
+elementos.Lista.appendChild(card)
+}
+function atualizarPainel(transacao) {
+let valor = Number(transacao.Valor)
+if (transacao.tipodetransac === "entrada") {
+numeroanterior += valor
+totalentradas += valor
+} else {
+numeroanterior -= valor
+totalsaidas += valor
+}
+elementos.saldo.textContent = `R$:${numeroanterior}`
+elementos.entradas.textContent = `R$:${totalentradas}`
+elementos.saidas.textContent = `R$:${totalsaidas}`
+}
+fetch("/api/transacoesreq",{
+method:"GET",
+}).then(function(resposta){
+return resposta.json()
+}).then(function(salvos){
+salvos.forEach(function(transacao){
+criartransacao(transacao)  
+atualizarPainel(transacao)
+console.log(salvos)
+})
+}).catch(function(erro){
+console.log(erro)
+})
 let elements =[]
 const elementos= //Puxei os elementos do HTML
 {
@@ -154,7 +226,6 @@ elementos.saldo.textContent= `R$:${soma}`
 console.log(`AQUI É A SOMA DO SALDO TOTAL ${soma} `)
 console.log(`AQUI É A DIMINUIÇÃO DO SALDO TOTAL ${totalsaidas}`)
 console.log(`AQUI É A SOMA DE TOTAL DE ENTRADAS QUE VAI DIMUNUIR DO SALDO TOTAL ${soma}`)
-//PAREI POR AQUI
 let iddatransacao = identificador
 let list = elementos.Lista//Criei a Lista que vai ser o select pra entrar as tarefas
 let card = document.createElement('div')//Criei um card que vai ser quando eu adicionar dinheiro
