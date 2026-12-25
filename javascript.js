@@ -27,8 +27,9 @@ card.classList.add('transacao')
 lapisedit.addEventListener('click', function() {
 editando = true
 iddoeditar = transacao.id
-descricaoEditada = descricaoachada1
-valorEditado = text2
+guardarachado = transacao
+descricaoEditada = descricao
+valorEditado = valor
 elementos.Descricao.value = transacao.descricao
 elementos.Numeroadd.value = transacao.Valor
 elementos.tipotransaction.value = transacao.tipodetransac
@@ -42,6 +43,13 @@ valor.classList.add('saida')
 valor.textContent = `-R$: ${transacao.Valor}`
 }
 card.append(descricao, valor, lixeira, lapisedit)
+elements.push({
+Description: transacao.descricao,
+quantidade: transacao.Valor,
+tiptransaction: transacao.tipodetransac,
+id: transacao.id,
+card: card
+})
 elementos.Lista.appendChild(card)
 }
 function atualizarPainel(transacao) {
@@ -139,8 +147,8 @@ return resposta.json()
 }).catch(function(erro){
 console.log("O fetch das editadas deu errado"+ erro)
 })
-let guardarachadoquant = Number(guardarachado.quantidade)// aqui guarda a quantidade do objeto antigo
-let guardarachadotip = guardarachado.tiptransaction // aqui guarda o tipo de transacao do objeto antigo
+let guardarachadoquant = Number(guardarachado.Valor)// aqui guarda a quantidade do objeto antigo
+let guardarachadotip = guardarachado.tipodetransac // aqui guarda o tipo de transacao do objeto antigo
 if(guardarachadotip === "entrada"){
 numeroanterior -= guardarachadoquant
 totalentradas -= guardarachadoquant
@@ -163,9 +171,9 @@ elementos.saidas.textContent=`R$:${totalsaidas}`
 console.log(guardarachadotip)
 console.log(guardarachadoquant)
 
-guardarachado.Description = elementos.Descricao.value
-guardarachado.quantidade = elementos.Numeroadd.value
-guardarachado.tiptransaction = elementos.tipotransaction.value
+guardarachado.descricao = elementos.Descricao.value
+guardarachado.Valor = elementos.Numeroadd.value
+guardarachado.tipodetransac = elementos.tipotransaction.value
 // CORRIGIDO: removi "description1.textContent = ..." (description1 não existe nesse ponto)
 descricaoEditada.textContent = elementos.Descricao.value
 valorEditado.classList.remove('entrada','saida') // CORRIGIDO: tira a classe antiga
@@ -326,6 +334,8 @@ element.card.classList.add('escondido')
 element.card.classList.remove('escondido')
 }
 })
+console.log(elements)
+console.log(document.querySelectorAll('.transacao'))
 // Criação do fetch das positivas 
 fetch("/api/filtropositiva",{
 method:"GET"
